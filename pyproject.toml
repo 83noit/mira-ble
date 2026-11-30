@@ -46,7 +46,7 @@ dev = [
     "pytest>=9",
     "pytest-asyncio>=1.5",  # earlier releases leave event loops unclosed, which strict warnings catch
     "pytest-cov>=7",
-    "ruff>=0.14",
+    "ruff>=0.17.6",
     "mypy>=1.19",
 ]
 
