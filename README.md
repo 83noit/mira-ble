@@ -65,8 +65,11 @@ The bond lives on whichever adapter (or ESPHome proxy) made it. A Mira Platinum 
 keeping at least two bonds at once; the Mira app says a valve keeps up to ten.
 
 If the valve is reset, or the device is removed in the app, the adapter keeps offering a key
-the valve no longer accepts. Make the adapter forget the valve and pair again
-(`remove_bluez_bond()` does that on Linux).
+the valve no longer accepts. Make the adapter forget the valve and pair again:
+`BleTransport.unpair()` does that through an ESPHome proxy or a Linux adapter (it hasn't been
+tried on a real valve yet), and `remove_bluez_bond()` does it on Linux alone. Only call them
+when someone has asked for it. If the old bond was fine after all, you've just thrown it away,
+and making a new one takes a trip to the shower to put the valve in pairing mode.
 
 **An ESPHome proxy can lose the bond, in two ways:**
 
@@ -76,10 +79,8 @@ the valve no longer accepts. Make the adapter forget the valve and pair again
   signal makes it rare. From ESP-IDF 5.5.6 the proxy can be built with
   `CONFIG_BT_BLE_SMP_REMOVE_BOND_ON_PAIR_FAIL_AS_CENTRAL: "n"` to keep the bond. It's running
   on this project's proxy, but no connection has dropped on it yet. With that setting the
-  proxy never drops a key by itself, so after a valve reset pairing keeps failing until it
-  does; the integration's [Known issues](https://github.com/83noit/ha-mira-ble#known-issues)
-  lay out the options, including `CONFIG_BT_BLE_SMP_UNBOND_ON_KEY_MISSING` and its security
-  catch.
+  proxy never drops a key by itself, so after a valve reset pairing keeps failing until
+  something tells it to, which is what `BleTransport.unpair()` is for.
 - *ESPHome 2026.10 (ESP-IDF 5.5.6) forgets a bond after the first connection*, until the
   proxy restarts ([esphome#21880](https://github.com/esphome/esphome/issues/21880)). ESPHome
   2026.11 fixes it.

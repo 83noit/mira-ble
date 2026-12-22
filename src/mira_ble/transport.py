@@ -249,6 +249,22 @@ class BleTransport:
         """Unsubscribe and drop the link; safe to call when not connected."""
         await self._link.disconnect()
 
+    async def unpair(self) -> bool:
+        """Make the adapter or proxy forget its bond with the valve, and close the link.
+
+        For a valve that has lost its half of the bond (reset or replaced) while the adapter or
+        proxy kept its own. Call it only when the user has asked for it, never on suspicion: a
+        new bond can be made only while the valve is in pairing mode.
+
+        A proxy is connected to without pairing first, and only the proxy that connection went
+        through forgets the bond; :attr:`source` names it afterwards. Returns False where
+        nothing can be removed (no bond on a BlueZ adapter, a proxy that cannot unpair, macOS).
+        Raises :class:`~mira_ble.exceptions.MiraConnectionError` when the connection or the
+        request fails.
+        """
+        with _translated(self._name):
+            return await self._link.unpair()
+
     async def request(
         self, frame: Frame, *, accept: ReplyTest | None = None, timeout: float | None = None
     ) -> Frame:

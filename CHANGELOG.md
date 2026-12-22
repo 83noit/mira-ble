@@ -9,8 +9,18 @@ code; patch releases won't. Pin the exact version you've tested.
 
 ## [Unreleased]
 
+### Added
+
+- `BleTransport.unpair()` makes the adapter or ESPHome proxy forget its bond with the valve,
+  for a valve that was reset or replaced while the proxy kept the old key. `source` then says
+  which proxy did the forgetting. It's only for when the user asks: nothing in the library
+  calls it. Tested against fakes so far, not on a real valve.
+- `FakeValve` can play a proxy with a stale key (`stale_bond`) and every way unpairing can go
+  (`can_unpair`, `unpair_error`, `unpair_source`).
+
 ### Changed
 
+- Needs `ble-bond` 1.3 or later (still below 2), which does the unpairing.
 - The README and the package description now say what's actually been tried: the library is
   for the Mira Platinum first. One user reports it working on a Mira Activate; Mode valves
   should work but haven't been tried. The README points to the projects built on them.

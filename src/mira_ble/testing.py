@@ -19,7 +19,12 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 
-from mira_ble.exceptions import CommandRejected, ConnectionLost, RequestTimeout
+from mira_ble.exceptions import (
+    CommandRejected,
+    ConnectionLost,
+    MiraConnectionError,
+    RequestTimeout,
+)
 from mira_ble.frame import Frame
 from mira_ble.transport import ReplyTest
 
@@ -168,7 +173,12 @@ class FakeValve:
       its countdown in the state; an outlet command during the hold starts a plain run;
     * ``drain``: how many state reads still show flow after a warm-up ends in the hold (a
       Platinum showed two seconds of it, held and with no outlet bit);
-    * ``connect_error``: raised by :meth:`connect`.
+    * ``connect_error``: raised by :meth:`connect`;
+    * ``stale_bond``: the proxy holds a key the valve has lost, so :meth:`connect` fails to
+      encrypt (ESP-IDF reason 97, from its source; not seen on a valve) until :meth:`unpair`;
+    * ``can_unpair`` / ``unpair_error``: make :meth:`unpair` return False, or raise;
+    * ``unpair_source``: the adapter :meth:`unpair` goes through, when not ``source``. The
+      stale bond then stays where it is.
     """
 
     outlet_configs: dict[int, bytes] = field(
@@ -213,6 +223,12 @@ class FakeValve:
     reject: set[int] = field(default_factory=set)
     unsolicited: list[bytes] = field(default_factory=list)
     connect_error: Exception | None = None
+    stale_bond: bool = False
+    can_unpair: bool = True
+    unpair_error: Exception | None = None
+    unpair_source: str | None = None
+    unpairs: int = 0
+    """Times :meth:`unpair` was called."""
     source: str | None = None
     """The adapter the simulated connection is said to have used (see ``BleTransport.source``)."""
     sent: list[Frame] = field(default_factory=list)
@@ -245,6 +261,8 @@ class FakeValve:
         self.connects += 1
         if self.connect_error is not None:
             raise self.connect_error
+        if self.stale_bond:
+            raise MiraConnectionError("fake valve: Pairing failed due to error: 97", 97)
         self.connected = True
         self.link_age = 0.0
 
@@ -252,6 +270,20 @@ class FakeValve:
         """Pretend to disconnect."""
         self.link_age = None
         self.connected = False
+
+    async def unpair(self) -> bool:
+        """Pretend to make the proxy forget its bond, as the knobs say."""
+        self.unpairs += 1
+        await self.disconnect()
+        if self.unpair_error is not None:
+            raise self.unpair_error
+        if not self.can_unpair:
+            return False
+        if self.unpair_source is not None and self.unpair_source != self.source:
+            self.source = self.unpair_source
+        else:
+            self.stale_bond = False
+        return True
 
     async def __aenter__(self) -> FakeValve:
         await self.connect()

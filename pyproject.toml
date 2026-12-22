@@ -26,7 +26,7 @@ classifiers = [
 dependencies = [
     # The Bluetooth link (pairing, proxies, BlueZ agent, one request at a time); every 1.x is
     # backward compatible.
-    "ble-bond>=1.1,<2",
+    "ble-bond>=1.3,<2",
     # The command line scans with bleak; the link's own needs come with ble-bond.
     "bleak>=3.0.2",
 ]

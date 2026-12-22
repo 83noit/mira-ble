@@ -64,6 +64,12 @@ proxy's flash; from ESP-IDF 5.5.6 the option
 5.5.5; ESP-IDF source). And ESP-IDF 5.5.6 itself forgets a bond after the first connection
 until a restart, which ESPHome 2026.11 works around (esphome#21880, esphome#22559).
 
+The opposite can happen too: the valve loses its half (reset, replaced) and the proxy keeps a
+stale key. The proxy then tries to encrypt with that key instead of asking to pair, so the
+failure should show up as reason 97 ("failed to start encryption"), not 82, even in pairing
+mode (ESP-IDF 5.5.6 source; not seen on a valve). A link that drops mid-encryption may look
+the same, so 97 alone doesn't prove the key is stale.
+
 ## Frame
 
 ```

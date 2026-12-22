@@ -32,7 +32,7 @@ from mira_ble.exceptions import (
 )
 from mira_ble.frame import Frame
 from mira_ble.protocol import Opcode
-from mira_ble.testing import NAME, PRESET_SHOWER, STATE_RUNNING, STOP_FRAME
+from mira_ble.testing import NAME, PRESET_SHOWER, STATE_RUNNING, STOP_FRAME, FakeValve
 from mira_ble.transport import POLICY, BleTransport
 
 STATE_REQUEST = protocol.read_state_request()
@@ -356,6 +356,61 @@ async def test_a_device_without_the_protocol_characteristic_says_so() -> None:
     with patched_establish(fake), pytest.raises(MiraConnectionError, match="267f service"):
         await BleTransport(_device()).connect()
     assert fake.cache_cleared
+
+
+# --- unpairing --------------------------------------------------------------------------------
+
+
+async def test_unpair_connects_without_pairing_and_says_which_proxy_forgot() -> None:
+    client = Client()
+    with patched_establish(client) as calls:
+        transport = BleTransport(_device())
+        assert await transport.unpair() is True
+    assert client.unpaired
+    assert [call["pair"] for call in calls] == [False]
+    assert transport.source == SOURCE
+    assert not transport.is_connected
+
+
+async def test_unpair_is_false_where_the_proxy_cannot(client: Client) -> None:
+    client.unpair_error = NotImplementedError("Unpairing is not available")
+    assert await BleTransport(_device()).unpair() is False
+    assert not client.unpaired
+
+
+async def test_a_failed_unpair_is_this_librarys_connection_error(client: Client) -> None:
+    client.unpair_error = BleakError("Unpairing failed due to error: 259")
+    with pytest.raises(MiraConnectionError, match="259") as caught:
+        await BleTransport(_device()).unpair()
+    assert isinstance(caught.value.__cause__, ble_bond.LinkError)
+
+
+async def test_a_proxy_that_cannot_encrypt_with_its_key_is_a_plain_error_with_its_code() -> None:
+    """What a stale key should look like, from ESP-IDF's source; callers go by the code."""
+    establish, _ = _failing_establish(BleakError("Pairing failed due to error: 97"))
+    with establish, pytest.raises(MiraConnectionError) as caught:
+        await BleTransport(_device()).connect()
+    assert not isinstance(caught.value, PairingRequired)
+    assert caught.value.error_code == 97
+
+
+async def test_the_fake_valve_keeps_a_stale_bond_until_the_right_proxy_forgets_it() -> None:
+    fake = FakeValve(source=SOURCE, stale_bond=True)
+    with pytest.raises(MiraConnectionError) as caught:
+        await fake.connect()
+    assert caught.value.error_code == 97
+    fake.can_unpair = False
+    assert await fake.unpair() is False
+    fake.can_unpair, fake.unpair_error = True, MiraConnectionError("gone")
+    with pytest.raises(MiraConnectionError, match="gone"):
+        await fake.unpair()
+    fake.unpair_error, fake.unpair_source = None, "00:11:22:33:44:66"
+    assert await fake.unpair() is True
+    assert (fake.source, fake.stale_bond) == ("00:11:22:33:44:66", True)
+    fake.unpair_source = None
+    assert await fake.unpair() is True
+    await fake.connect()
+    assert fake.is_connected
 
 
 # --- BlueZ ------------------------------------------------------------------------------------
