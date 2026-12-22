@@ -9,6 +9,8 @@ code; patch releases won't. Pin the exact version you've tested.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-22
+
 ### Added
 
 - `BleTransport.unpair()` makes the adapter or ESPHome proxy forget its bond with the valve,
