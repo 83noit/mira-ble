@@ -21,11 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # No hosted macOS runner: they queue for so long that they hold releases up. The suite is
+        # run on a Mac before pushing instead.
         os: [ubuntu-latest]
         python: ["3.13", "3.14"]
-        include:
-          - os: macos-latest
-            python: "3.14"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
