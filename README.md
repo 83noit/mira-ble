@@ -9,17 +9,19 @@ An async Python library for talking to a **Mira Platinum** digital shower over B
 It reads what the valve is doing, its outlet limits, its presets and its last shower, and it
 can start and stop outlets and presets. Every command is checked by reading the valve back.
 
-Mira Activate and current Mira Mode valves speak the same language and should work too, but
-this library hasn't been run on one yet (see [Supported hardware](#supported-hardware)).
+It also works on a Mira Activate, according to one user of the Home Assistant integration.
+Current Mira Mode valves speak the same language and should work too, but this library hasn't
+been run on one yet (see [Supported hardware](#supported-hardware)).
 
 It's the library behind the Home Assistant integration
 [ha-mira-ble](https://github.com/83noit/ha-mira-ble), but it doesn't need Home Assistant.
 
 > **Status: early days.** Pairing, every read, starting a preset, running an outlet and both
 > ways of stopping have been run on one Mira Platinum, a handful of times, with someone
-> watching: from a Mac, and through an ESPHome proxy under Home Assistant. Nothing has run on
-> a local Linux adapter or on another model yet; those paths are only tested against a
-> simulated valve and against replies recorded by the projects credited below. Start with the
+> watching: from a Mac, and through an ESPHome proxy under Home Assistant. One user reports it
+> working on a Mira Activate, also through a proxy under Home Assistant. Nothing has run on a
+> local Linux adapter or on a Mira Mode yet; those paths are only tested against a simulated
+> valve and against replies recorded by the projects credited below. Start with the
 > read-only commands and watch how it behaves.
 
 > **This turns real hot water on and off.** Never leave it running unattended. If the
@@ -39,7 +41,8 @@ supported.
 | Model | Status |
 | --- | --- |
 | Mira Platinum | Run on one valve from a Mac and through an ESPHome proxy: pairing, every read, starting a preset, the outlet command, and both ways of stopping. A preset warms the water up, then waits until the outlet button or an outlet command starts the shower. (The Mira app itself controls the Platinum through the cloud, not Bluetooth.) |
-| Mira Activate, current Mira Mode | **Should work, not tried yet.** Other projects worked out the protocol on real valves, and this library is tested against their recordings, but nobody has run it on one, so you'd be the first. If you'd like to help, please [open an issue](https://github.com/83noit/mira-ble/issues) before you start, and begin with the read-only commands. If you'd rather have something already in daily use on your valve, [Mira-Activate-HA](https://github.com/jonwilliams84/Mira-Activate-HA) (Activate) and [ha-mira-mode](https://github.com/HaydenGriffin/ha-mira-mode) / [mira-mode-control](https://github.com/ryan-shaw/mira-mode-control) (Mode) are built specifically for them |
+| Mira Activate | Reported by one user, on a dual outlet valve through an ESPHome proxy under Home Assistant ([ha-mira-ble issue #7](https://github.com/83noit/ha-mira-ble/issues/7)): pairing, readings, the outlet command, stopping, and listing presets. Starting a preset isn't confirmed yet. [Mira-Activate-HA](https://github.com/jonwilliams84/Mira-Activate-HA) is an alternative built specifically for it |
+| Current Mira Mode | **Should work, not tried yet.** Other projects worked out the protocol on real valves, and this library is tested against their recordings, but nobody has run it on one, so you'd be the first. If you'd like to help, please [open an issue](https://github.com/83noit/mira-ble/issues) before you start, and begin with the read-only commands. If you'd rather have something already in daily use on your valve, [ha-mira-mode](https://github.com/HaydenGriffin/ha-mira-mode) and [mira-mode-control](https://github.com/ryan-shaw/mira-mode-control) are built specifically for it |
 
 ## Install
 

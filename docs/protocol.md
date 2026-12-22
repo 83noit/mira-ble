@@ -13,7 +13,8 @@ from:
   valves: one before this library existed, and one with this library in November 2026.
 - **app**: read from the Mira Android app (version 5.5). The app names the fields and builds
   every request, but that doesn't prove what a given valve's firmware actually does.
-- **reported**: another project says so, without a recording to check.
+- **reported**: another project or a user says so, without a recording to check. The user
+  reports here come from [ha-mira-ble issue #7](https://github.com/83noit/ha-mira-ble/issues/7): a dual outlet Mira Activate.
 - **unknown**: nobody knows yet.
 
 ## GATT
@@ -28,7 +29,8 @@ from:
 The service UUID is usually advertised, but **other devices use it too** (measured, by a user
 of Mira-Activate-HA). The advertised name is what identifies a valve: `Mira <code>#<serial>` or `Mira <code> <room name>`, in either case,
 where `<code>` is four hexadecimal digits that differ between products (`0051`, `003F` and
-`004C` have been seen). One valve can use both forms.
+`004C` have been seen). `0051` is a Platinum (measured, two valves) and `003F` an Activate
+(reported, by Mira-Activate-HA and by a user). One valve can use both forms.
 
 The Bluetooth address is a "static random" address, and it has been seen to change after a
 power cut (measured on an Activate: four addresses for one shower). ESP-IDF and BlueZ both
@@ -167,7 +169,8 @@ complete desired state; an outlet not named is switched off.
 ### `B1` run preset (measured)
 
 Payload: the slot, from 1. Measured on Mode valves and on one Platinum. One reading of the
-app's code calls `B1` a read on the Activate; untested there.
+app's code calls `B1` a read on the Activate; untested there. A user's Activate does list its
+presets (`5D`), but that doesn't show that `B1` starts one.
 
 The app sends nothing but `B1 <slot>` to run a preset: no duration, no second kind of
 command. It then shows the preset number, the volume used and the time left from the state
@@ -228,6 +231,10 @@ Request payload: outlet index from 0. Reply, 16 bytes:
 | 9, 10 | Maximum and minimum flow bytes | measured (one recording), app |
 | 11 | Default flow byte | measured |
 | 12–13 | Maximum run time, seconds: the valve stops the outlet by itself after this | measured |
+
+A user's dual outlet Activate gave 48 °C maximum, 4 to 8 L/min and 30 minutes for both
+outlets, and its outlet types told the hand shower and the overhead apart correctly
+(reported).
 
 ### `1A` read valve configuration (app)
 

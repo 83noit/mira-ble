@@ -12,8 +12,8 @@ code; patch releases won't. Pin the exact version you've tested.
 ### Changed
 
 - The README and the package description now say what's actually been tried: the library is
-  for the Mira Platinum first. Activate and Mode valves should work but haven't been tried,
-  and the README points to the projects built on them.
+  for the Mira Platinum first. One user reports it working on a Mira Activate; Mode valves
+  should work but haven't been tried. The README points to the projects built on them.
 - The docs say a Mira Platinum takes two connections at once (measured), and explain the
   proxy settings around losing and keeping a bond.
 
